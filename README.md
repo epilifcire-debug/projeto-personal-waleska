@@ -31,12 +31,12 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 |---|---|
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_ANON_KEY` | chave pública (anon) |
-| `PORT` | porta do servidor (padrão 8080) |
+| `PORT` | porta do servidor: **80** na Shard Cloud (já vem no Dockerfile; não use 8080) |
 
 Para rodar local: crie `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e use `npm run dev`.
 
 ## Deploy (Shard Cloud)
-Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, health check em `/health`. 512 MB bastam.
+Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, health check em `/health`, app escutando na porta 80. Precisa de no mínimo 512 MB para ter site público.
 
 ## Cores
 Coral + rosa, definidas em `src/styles.css` (`:root`). Para testar outra paleta sem mexer no código, preencha `perfil.tema` no banco, ex.: `{"acc":"#2340FF","cover":"#FFD23F"}`.

@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const PORT = Number(process.env.PORT) || 8080;
+const PORT = Number(process.env.PORT) || 80;
 const DIST = join(process.cwd(), 'dist');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
@@ -43,4 +43,4 @@ createServer(async (req, res) => {
   } catch (e) {
     res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('erro');
   }
-}).listen(PORT, () => console.log(`personal-waleska na porta ${PORT}`));
+}).listen(PORT, '0.0.0.0', () => console.log(`personal-waleska na porta ${PORT}`));
