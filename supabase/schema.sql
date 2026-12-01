@@ -154,6 +154,10 @@ returns boolean language sql stable security definer set search_path = '' as $$
                  where id = (select auth.uid()) and papel = 'admin_master');
 $$;
 
+-- As policies chamam essas funções: quem acessa precisa de USAGE no schema
+grant usage on schema private to anon, authenticated;
+grant execute on function private.is_admin(), private.is_admin_master() to anon, authenticated;
+
 -- Login por username: devolve o e-mail de login do Auth.
 -- Usuários sem e-mail são criados no Auth como <username>@login.local
 create or replace function public.email_para_login(p_login text)
@@ -249,9 +253,13 @@ on conflict (id) do nothing;
 create policy "admin envia fotos" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'fotos' and (select private.is_admin()));
+create policy "admin le fotos" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'fotos' and (select private.is_admin()));
 create policy "admin altera fotos" on storage.objects
   for update to authenticated
-  using (bucket_id = 'fotos' and (select private.is_admin()));
+  using (bucket_id = 'fotos' and (select private.is_admin()))
+  with check (bucket_id = 'fotos' and (select private.is_admin()));
 create policy "admin apaga fotos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'fotos' and (select private.is_admin()));

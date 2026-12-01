@@ -36,8 +36,9 @@ export default function MinhaPagina() {
     if (arquivo.size > 5 * 1024 * 1024) { setAviso({ tipo: 'erro', texto: 'A imagem precisa ter até 5 MB.' }); return; }
     const ext = (arquivo.name.split('.').pop() || 'jpg').toLowerCase();
     const caminho = `${campo}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from('fotos').upload(caminho, arquivo, { upsert: true, contentType: arquivo.type });
-    if (error) { setAviso({ tipo: 'erro', texto: 'Não foi possível enviar a imagem.' }); return; }
+    setAviso({ tipo: 'ok', texto: 'Enviando imagem…' });
+    const { error } = await supabase.storage.from('fotos').upload(caminho, arquivo, { contentType: arquivo.type || 'image/jpeg', cacheControl: '31536000' });
+    if (error) { console.error(error); setAviso({ tipo: 'erro', texto: `Não foi possível enviar a imagem (${error.message}).` }); return; }
     const url = supabase.storage.from('fotos').getPublicUrl(caminho).data.publicUrl;
     setPerfil((p) => ({ ...p, [campo]: url }));
     rodar(supabase.from('perfil').update({ [campo]: url }).eq('id', 1), 'Imagem atualizada.');
@@ -135,7 +136,7 @@ function Foto({ rotulo, url, redonda, onArquivo }) {
         {url && <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </span>
       <span className="tiny" style={{ color: 'var(--acc)' }}>Trocar imagem</span>
-      <input type="file" accept="image/*" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => onArquivo(e.target.files?.[0])} />
+      <input type="file" accept="image/*" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={(e) => { onArquivo(e.target.files?.[0]); e.target.value = ''; }} />
     </label>
   );
 }

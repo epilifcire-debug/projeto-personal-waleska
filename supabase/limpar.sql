@@ -40,3 +40,4 @@ drop policy if exists "dono apaga fotos"  on storage.objects;
 drop policy if exists "admin envia fotos"  on storage.objects;
 drop policy if exists "admin altera fotos" on storage.objects;
 drop policy if exists "admin apaga fotos"  on storage.objects;
+drop policy if exists "admin le fotos"     on storage.objects;
