@@ -2,10 +2,22 @@
 // variáveis públicas do Supabase lidas do ambiente (painel da Shard Cloud).
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 
 const PORT = Number(process.env.PORT) || 80;
 const DIST = join(process.cwd(), 'dist');
+
+// Na Shard Cloud com runtime Node (sem Dockerfile) o build não roda sozinho:
+// gera o dist/ na inicialização quando ele não existe ou é de outra versão.
+const VERSAO = JSON.parse(readFileSync('package.json', 'utf8')).version;
+const marca = join(DIST, '.versao');
+if (!existsSync(join(DIST, 'index.html')) || !existsSync(marca) || readFileSync(marca, 'utf8') !== VERSAO) {
+  console.log(`Gerando build v${VERSAO}...`);
+  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], { stdio: 'inherit' });
+  writeFileSync(marca, VERSAO);
+}
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -36,10 +48,10 @@ createServer(async (req, res) => {
       const s = await stat(file).catch(() => null);
       if (s && s.isFile()) {
         const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';
-        return send(res, file, cache);
+        return await send(res, file, cache);
       }
     }
-    return send(res, join(DIST, 'index.html'), 'no-cache'); // SPA
+    return await send(res, join(DIST, 'index.html'), 'no-cache'); // SPA
   } catch (e) {
     console.error(e);
     const pagina = await readFile(join(DIST, 'erro.html')).catch(() => 'Erro');

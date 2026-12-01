@@ -36,6 +36,7 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 Para rodar local: crie `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e use `npm run dev`.
 
 ## Deploy (Shard Cloud)
+Funciona dos dois jeitos: como **app Node** (a Shard roda `node server.js`, e o servidor gera o build sozinho na primeira inicialização de cada versão) ou como **imagem Docker** pelo Dockerfile.
 Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, health check em `/health`, app escutando na porta 80. Precisa de no mínimo 512 MB para ter site público.
 
 ## Cores
