@@ -36,7 +36,7 @@ export default function Login() {
   return (
     <main className="wrap stack" style={{ minHeight: '100dvh', paddingTop: 88, paddingBottom: 24 }}>
       <div className="stack" style={{ gap: 8 }}>
-        <img src="/icons/icon-192.png" alt="" width="56" height="56" style={{ borderRadius: 28 }} />
+        <img src="/fotos/logo-waleska.png" alt="Waleska Melo · Personal Trainer" width="140" height="124" style={{ width: 140, height: 'auto' }} />
         <h1 style={{ fontSize: 30, marginTop: 8 }}>Painel</h1>
         <p className="muted">Entre para editar a página, ver a agenda e os interessados.</p>
       </div>

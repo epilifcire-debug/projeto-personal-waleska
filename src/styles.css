@@ -1,24 +1,28 @@
 /* Paleta coral + rosa. Para trocar as cores, mude só estas variáveis
    (ou preencha perfil.tema no banco: {"acc":"#...","cover":"#..."}). */
 :root {
-  --bg: #FFF5F3;
-  --card: #FFFFFF;
-  --ink: #23131C;
-  --body: #4A3540;
-  --muted: #6A5160;
-  --acc: #D92D45;
-  --acc-ink: #FFFFFF;
-  --acc-soft: #FFE8EC;
-  --cover: #FFC2CF;
-  --cover-ink: #7A2336;
-  --tag: #FFE1E7;
-  --line: #F3D9DD;
-  --line-strong: #E2BCC4;
-  --off: #F6E6E9;
-  --ok-bg: #DCF2E6; --ok-ink: #166534;
-  --info-bg: #E0ECF8; --info-ink: #1E4E8C;
-  --warn-bg: #FFE1E7; --warn-ink: #A3172C;
-  --mute-bg: #F1E9EB; --mute-ink: #5E4A55;
+  /* Marca Waleska Melo: lilás #BF98E9 sobre preto. Para trocar as cores, mude só
+     estas variáveis (ou preencha perfil.tema no banco: {"acc":"#...","cover":"#..."}). */
+  color-scheme: dark;
+  --bg: #0C0A0F;
+  --card: #17131D;
+  --ink: #F5F0FA;
+  --body: #D6CCE2;
+  --muted: #A99DB8;
+  --acc: #BF98E9;
+  --acc-ink: #120D18;
+  --acc-soft: #2A2135;
+  --cover: #000000;
+  --cover-ink: #D9C2F5;
+  --tag: #2A2135;
+  --line: #2B2533;
+  --line-strong: #3F3549;
+  --off: #1E1924;
+  --ok-bg: #16331F; --ok-ink: #8FE0AE;
+  --info-bg: #172A40; --info-ink: #9CC7F5;
+  --warn-bg: #3A2347; --warn-ink: #E3C8FF;
+  --mute-bg: #241F2B; --mute-ink: #B8ADC6;
+  --erro: #FF9DB0;
   --radius: 14px;
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -52,7 +56,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn-acc { background: var(--acc); color: var(--acc-ink); }
-.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink { background: var(--ink); color: var(--bg); }
 .btn-line { background: var(--card); border-color: var(--line-strong); }
 .btn-sm { min-height: 40px; padding: 0 12px; font-size: 14px; }
 .btn-icon { width: 48px; padding: 0; background: var(--card); border-color: var(--line); }
@@ -66,13 +70,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .hint { font-weight: 400; font-size: 13px; color: var(--muted); }
-.error { color: #A3172C; font-size: 14px; font-weight: 600; }
+.error { color: var(--erro); font-size: 14px; font-weight: 600; }
 
 .chip {
   min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong);
   background: var(--card); font-size: 14px; font-weight: 500; cursor: pointer;
 }
-.chip[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+.chip[aria-pressed='true'] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); font-weight: 600; }
 
 .status { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
 
@@ -82,7 +86,7 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 }
 .day strong { font-size: 18px; }
 .day span { font-size: 12px; }
-.day[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.day[aria-pressed='true'] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 
 .slot {

@@ -40,7 +40,7 @@ Funciona dos dois jeitos: como **app Node** (a Shard roda `node server.js`, e o 
 Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, health check em `/health`, app escutando na porta 80. Precisa de no mínimo 512 MB para ter site público.
 
 ## Cores
-Coral + rosa, definidas em `src/styles.css` (`:root`). Para testar outra paleta sem mexer no código, preencha `perfil.tema` no banco, ex.: `{"acc":"#2340FF","cover":"#FFD23F"}`.
+Lilás #BF98E9 sobre preto, da marca Waleska Melo, definidas em `src/styles.css` (`:root`). Para testar outra paleta sem mexer no código, preencha `perfil.tema` no banco, ex.: `{"acc":"#2340FF","cover":"#FFD23F"}`.
 
 ## Versão
 A cada envio, subir `version` no `package.json` (aparece no rodapé do login).

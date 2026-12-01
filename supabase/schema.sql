@@ -435,7 +435,7 @@ create policy "admin agendamentos" on public.agendamentos
 -- ---------------------------------------------------------------------
 -- Linha inicial do perfil (editar depois pelo painel)
 -- ---------------------------------------------------------------------
-insert into public.perfil (id, nome, titulo) values (1, 'Waleska', 'Personal Trainer')
+insert into public.perfil (id, nome, titulo) values (1, 'Waleska Melo', 'Personal Trainer')
 on conflict (id) do nothing;
 
 -- Usuários (Eric admin master + Waleska): ver supabase/admin-master.sql
