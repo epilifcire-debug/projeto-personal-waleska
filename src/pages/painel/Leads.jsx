@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { dataHora, linkWhats, mascaraTelefone } from '../../lib/util';
+
+export const STATUS_LEAD = {
+  novo: { label: 'Novo', bg: 'var(--warn-bg)', ink: 'var(--warn-ink)' },
+  contatado: { label: 'Contatado', bg: 'var(--info-bg)', ink: 'var(--info-ink)' },
+  fechado: { label: 'Fechado', bg: 'var(--ok-bg)', ink: 'var(--ok-ink)' },
+  perdido: { label: 'Perdido', bg: 'var(--mute-bg)', ink: 'var(--mute-ink)' }
+};
+
+export default function Leads() {
+  const [filtro, setFiltro] = useState('todos');
+  const [leads, setLeads] = useState(null);
+  const [resumo, setResumo] = useState(null);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    supabase.from('resumo_30d').select('*').maybeSingle().then(({ data }) => setResumo(data || {}));
+  }, []);
+
+  useEffect(() => {
+    let q = supabase.from('leads').select('*, servicos(titulo)').order('criado_em', { ascending: false }).limit(200);
+    if (filtro !== 'todos') q = q.eq('status', filtro);
+    setLeads(null);
+    q.then(({ data, error }) => { if (error) setErro('Não foi possível carregar os leads.'); setLeads(data || []); });
+  }, [filtro]);
+
+  async function mudarStatus(id, status) {
+    const antes = leads;
+    setLeads(leads.map((l) => (l.id === id ? { ...l, status } : l)));
+    const { error } = await supabase.from('leads').update({ status }).eq('id', id);
+    if (error) { setLeads(antes); setErro('Não foi possível mudar o status.'); }
+  }
+
+  return (
+    <div className="stack" style={{ gap: 18 }}>
+      <h1 style={{ fontSize: 26 }}>Interessados</h1>
+
+      <div className="stack" style={{ gap: 6 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          {[['Visitas', resumo?.visitas], ['WhatsApp', resumo?.cliques_whatsapp], ['Leads', resumo?.leads]].map(([r, v]) => (
+            <div key={r} className="card stack" style={{ padding: 12, gap: 2 }}>
+              <span className="tiny muted">{r}</span>
+              <strong style={{ fontSize: 22 }}>{resumo ? (v ?? 0) : '…'}</strong>
+            </div>
+          ))}
+        </div>
+        <span className="tiny muted">Últimos 30 dias</span>
+      </div>
+
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        {['todos', ...Object.keys(STATUS_LEAD)].map((k) => (
+          <button key={k} type="button" className="chip" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
+            {k === 'todos' ? 'Todos' : STATUS_LEAD[k].label}
+          </button>
+        ))}
+      </div>
+
+      {erro && <p className="error" role="alert">{erro}</p>}
+      {leads === null && <p className="muted small" aria-live="polite">Carregando…</p>}
+      {leads?.length === 0 && <div className="empty">{filtro === 'todos' ? 'Ainda não chegou nenhum interessado.' : 'Nenhum interessado com esse status.'}</div>}
+
+      <div className="list-row">
+        {leads?.map((l) => {
+          const st = STATUS_LEAD[l.status];
+          return (
+            <article key={l.id} className="card stack" style={{ gap: 8, padding: 16 }}>
+              <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+                <strong>{l.nome}</strong>
+                <span className="status" style={{ background: st.bg, color: st.ink }}>{st.label}</span>
+              </div>
+              <span className="small" style={{ color: 'var(--body)' }}>{l.servicos?.titulo || 'Sem serviço'}{l.objetivo ? ` · ${l.objetivo}` : ''}</span>
+              {l.mensagem && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{l.mensagem}</p>}
+              <span className="tiny muted">{dataHora(l.criado_em)} · {mascaraTelefone(l.whatsapp.replace(/^55/, ''))}</span>
+              <div className="row" style={{ gap: 8, marginTop: 4 }}>
+                <a className="btn btn-acc btn-sm" style={{ flex: 1 }} href={linkWhats(l.whatsapp, `Olá, ${l.nome.split(' ')[0]}! Recebi seu contato pela minha página.`)} target="_blank" rel="noopener">
+                  Chamar no WhatsApp
+                </a>
+                <label className="sr" style={{ position: 'absolute', left: -9999 }} htmlFor={`st-${l.id}`}>Status</label>
+                <select id={`st-${l.id}`} className="input" style={{ width: 'auto', minHeight: 40, fontSize: 14 }} value={l.status} onChange={(e) => mudarStatus(l.id, e.target.value)}>
+                  {Object.entries(STATUS_LEAD).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                </select>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

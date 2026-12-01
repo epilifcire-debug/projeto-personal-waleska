@@ -1,0 +1,45 @@
+# Waleska · Personal Trainer
+
+Página de link na bio do Instagram da personal Waleska, com agenda e painel.
+Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efcsys-skills)).
+
+## Contexto
+- **Produto:** página pública (bio, serviços, depoimentos, links) + agendamento + painel.
+- **Cliente:** Waleska, personal trainer (atende na Smart Fit).
+- **Serviços:** consultoria online (chamada de vídeo pelo WhatsApp) e treino individual presencial (aluno escolhe a academia). Os dois têm horário marcado, com dias e horas separados para online e presencial. A agenda é uma só: nunca dois alunos no mesmo horário.
+- **Stack:** Vite + React, Supabase (banco, auth, storage), servidor Node simples, PWA. Deploy na Shard Cloud pelo Dockerfile.
+- **Papéis:** `admin_master` (Eric, acesso total) e `admin` (Waleska). O público não faz login.
+- **Status:** v1.0.0 — aguardando academias, horários, preços, fotos e textos da cliente.
+
+## Telas
+| Rota | O que tem |
+|---|---|
+| `/` | Página pública. Serviço → academia (presencial) → dia → horário livre → nome/WhatsApp → pedido. Depois abre o WhatsApp dela com a mensagem pronta. |
+| `/login` | Entra com **usuário ou e-mail**. Versão no rodapé. |
+| `/painel` | Leads (status novo/contatado/fechado/perdido), resumo de 30 dias. |
+| `/painel/agenda` | Horários do dia: confirmar, recusar, realizado, faltou, cancelar. |
+| `/painel/horarios` | Janelas de atendimento online e presencial, academias, folgas. |
+| `/painel/pagina` | Dados da página, foto e capa, serviços, links e depoimentos. |
+
+## Banco (Supabase)
+1. SQL Editor → rodar `supabase/schema.sql`.
+2. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
+3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
+
+## Variáveis de ambiente (painel da Shard Cloud)
+| Nome | Para quê |
+|---|---|
+| `SUPABASE_URL` | URL do projeto Supabase |
+| `SUPABASE_ANON_KEY` | chave pública (anon) |
+| `PORT` | porta do servidor (padrão 8080) |
+
+Para rodar local: crie `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e use `npm run dev`.
+
+## Deploy (Shard Cloud)
+Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, health check em `/health`. 512 MB bastam.
+
+## Cores
+Coral + rosa, definidas em `src/styles.css` (`:root`). Para testar outra paleta sem mexer no código, preencha `perfil.tema` no banco, ex.: `{"acc":"#2340FF","cover":"#FFD23F"}`.
+
+## Versão
+A cada envio, subir `version` no `package.json` (aparece no rodapé do login).
