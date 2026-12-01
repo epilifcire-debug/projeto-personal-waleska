@@ -24,9 +24,22 @@ const TYPES = {
   '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2'
 };
 
+// Trava de segurança: nunca publicar a chave service_role no navegador.
+function chavePublica(k) {
+  try {
+    const papel = JSON.parse(Buffer.from((k || '').split('.')[1] || '', 'base64url').toString()).role;
+    if (papel && papel !== 'anon') {
+      console.error(`SUPABASE_ANON_KEY tem papel "${papel}". Use a chave anon (pública). A chave não foi publicada.`);
+      return '';
+    }
+  } catch { /* chaves novas (sb_publishable_...) não são JWT */ }
+  if ((k || '').startsWith('sb_secret_')) { console.error('SUPABASE_ANON_KEY é uma chave secreta. Use a publishable/anon.'); return ''; }
+  return k || '';
+}
+
 const publicConfig = `window.__ENV=${JSON.stringify({
   SUPABASE_URL: process.env.SUPABASE_URL || '',
-  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || ''
+  SUPABASE_ANON_KEY: chavePublica(process.env.SUPABASE_ANON_KEY)
 })};`;
 
 async function send(res, file, cache) {
