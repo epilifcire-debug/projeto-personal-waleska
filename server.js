@@ -48,7 +48,7 @@ async function send(res, file, cache) {
   res.end(body);
 }
 
-createServer(async (req, res) => {
+const servidor = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   try {
     if (path === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
@@ -71,4 +71,13 @@ createServer(async (req, res) => {
     res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(pagina);
   }
-}).listen(PORT, '0.0.0.0', () => console.log(`personal-waleska na porta ${PORT}`));
+});
+
+// Escuta em IPv6 e IPv4 ao mesmo tempo ('::' dual-stack). A Shard Cloud
+// encaminha parte do tráfego por IPv6; só '0.0.0.0' gerava 502 nesse caminho.
+servidor.on('error', (e) => {
+  if (e.code === 'EAFNOSUPPORT' || e.code === 'EADDRNOTAVAIL') servidor.listen(PORT, '0.0.0.0');
+  else throw e;
+});
+servidor.listen({ port: PORT, host: '::', ipv6Only: false });
+servidor.on('listening', () => console.log(`personal-waleska na porta ${PORT} (${JSON.stringify(servidor.address())})`));
