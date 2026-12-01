@@ -22,7 +22,7 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 | `/painel/pagina` | Dados da página, foto e capa, serviços, links e depoimentos. |
 
 ## Banco (Supabase)
-1. SQL Editor → rodar `supabase/schema.sql`.
+1. SQL Editor → rodar `supabase/schema.sql` (se já rodou alguma versão antes, rode primeiro `supabase/limpar.sql`).
 2. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
 3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
 
