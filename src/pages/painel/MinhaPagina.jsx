@@ -67,7 +67,15 @@ export default function MinhaPagina() {
         <h2 style={{ fontSize: 18 }}>Sobre você</h2>
         <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
           <Foto rotulo="Foto" url={perfil.foto_url} redonda onArquivo={(f) => enviarFoto(f, 'foto_url')} />
-          <Foto rotulo="Capa" url={perfil.capa_url} onArquivo={(f) => enviarFoto(f, 'capa_url')} />
+          <div className="stack" style={{ gap: 6 }}>
+            <Foto rotulo="Capa" url={perfil.capa_url} onArquivo={(f) => enviarFoto(f, 'capa_url')} />
+            {perfil.capa_url && (
+              <button type="button" className="btn btn-line btn-sm" onClick={() => { setPerfil({ ...perfil, capa_url: null }); rodar(supabase.from('perfil').update({ capa_url: null }).eq('id', 1), 'Capa padrão (padrão WM) de volta.'); }}>
+                Usar capa padrão
+              </button>
+            )}
+            <span className="tiny muted">Ideal: imagem larga, 1600×600.</span>
+          </div>
         </div>
         <label className="field">Nome<input className="input" required {...campo('nome')} /></label>
         <label className="field">Título<input className="input" placeholder="Personal Trainer · Emagrecimento e força" {...campo('titulo')} /></label>

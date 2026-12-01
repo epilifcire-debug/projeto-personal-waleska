@@ -9,6 +9,7 @@ export default function Publica() {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(false);
   const [servico, setServico] = useState(null);
+  const [capaInteira, setCapaInteira] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -48,7 +49,9 @@ export default function Publica() {
   return (
     <main>
       <div className="capa">
-        <img src={capa} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        {/* Capa larga preenche a área; imagem mais quadrada (ex.: logo) aparece inteira, sem cortar */}
+        <img src={capa} alt="" onLoad={(e) => { const i = e.currentTarget; setCapaInteira(i.naturalWidth / i.naturalHeight < 1.6); }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: capaInteira ? 'contain' : 'cover', padding: capaInteira ? '20px 20px 64px' : 0 }} />
         <div className="wrap" style={{ position: 'relative', height: '100%' }}>
           <div style={{ position: 'absolute', left: 20, bottom: -52, width: 108, height: 108, borderRadius: 54, border: '4px solid var(--bg)', background: 'var(--tag)', overflow: 'hidden' }}>
             <img src={foto} alt={`Foto de ${perfil.nome}`} width="108" height="108" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
