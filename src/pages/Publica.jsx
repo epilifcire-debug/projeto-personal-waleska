@@ -47,7 +47,7 @@ export default function Publica() {
 
   return (
     <main>
-      <div style={{ position: 'relative', height: 'clamp(300px, 37.5vw, 720px)', background: 'var(--cover)' }}>
+      <div className="capa">
         <img src={capa} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
         <div className="wrap" style={{ position: 'relative', height: '100%' }}>
           <div style={{ position: 'absolute', left: 20, bottom: -52, width: 108, height: 108, borderRadius: 54, border: '4px solid var(--bg)', background: 'var(--tag)', overflow: 'hidden' }}>
