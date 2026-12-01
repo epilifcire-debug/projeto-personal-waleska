@@ -35,6 +35,7 @@ export default function Publica() {
   if (!dados) return <Carregando />;
 
   const { perfil } = dados;
+  const foto = perfil.foto_url || '/fotos/waleska-perfil.jpg';
 
   if (servico) {
     return <Agendar servico={servico} perfil={perfil} academias={dados.academias} disp={dados.disp} voltar={() => { setServico(null); window.scrollTo(0, 0); }} />;
@@ -49,7 +50,7 @@ export default function Publica() {
         {perfil.capa_url && <img src={perfil.capa_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
         <div className="wrap" style={{ position: 'relative', height: '100%' }}>
           <div style={{ position: 'absolute', left: 20, bottom: -52, width: 108, height: 108, borderRadius: 54, border: '4px solid var(--bg)', background: 'var(--tag)', overflow: 'hidden' }}>
-            {perfil.foto_url && <img src={perfil.foto_url} alt={`Foto de ${perfil.nome}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+            <img src={foto} alt={`Foto de ${perfil.nome}`} width="108" height="108" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
         </div>
       </div>
