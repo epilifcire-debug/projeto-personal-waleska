@@ -41,6 +41,9 @@ createServer(async (req, res) => {
     }
     return send(res, join(DIST, 'index.html'), 'no-cache'); // SPA
   } catch (e) {
-    res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('erro');
+    console.error(e);
+    const pagina = await readFile(join(DIST, 'erro.html')).catch(() => 'Erro');
+    res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(pagina);
   }
 }).listen(PORT, '0.0.0.0', () => console.log(`personal-waleska na porta ${PORT}`));
