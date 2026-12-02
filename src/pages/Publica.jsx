@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { aplicarTema, ehPresencial, linkWhats, preco, PERIODO, registrarEvento } from '../lib/util';
+import { aplicarTema, ehPresencial, linkWhats, preco, PERIODO, registrarEvento, usuarioInstagram } from '../lib/util';
 import { IconeCheck, IconeInsta, IconeWhats } from '../components/Icones';
 import Agendar from './Agendar';
 
@@ -44,7 +44,8 @@ export default function Publica() {
   }
 
   const whats = perfil.whatsapp ? linkWhats(perfil.whatsapp, perfil.mensagem_whatsapp) : null;
-  const insta = perfil.instagram ? `https://instagram.com/${perfil.instagram.replace(/^@/, '')}` : null;
+  const instaUser = usuarioInstagram(perfil.instagram);
+  const insta = instaUser ? `https://www.instagram.com/${instaUser}/` : null;
 
   return (
     <main>

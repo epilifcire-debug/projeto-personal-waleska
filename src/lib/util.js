@@ -70,3 +70,11 @@ export function mensagemErro(e) {
   if (msg.includes('Failed to fetch')) return 'Sem conexão. Confira a internet e tente de novo.';
   return 'Não deu certo agora. Tente de novo em instantes.';
 }
+
+// Aceita "@perfil", "perfil", "instagram.com/perfil", link completo com ?igsh=... e espaços.
+export function usuarioInstagram(v) {
+  let s = (v || '').trim();
+  s = s.replace(/^https?:\/\//i, '').replace(/^(www\.|m\.)?instagram\.com\//i, '');
+  s = s.replace(/^@+\s*/, '').split(/[/?#\s]/)[0];
+  return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s : '';
+}

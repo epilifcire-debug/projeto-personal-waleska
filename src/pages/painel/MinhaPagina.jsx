@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { mascaraTelefone, preco, soDigitos, telefoneBanco } from '../../lib/util';
+import { mascaraTelefone, preco, soDigitos, telefoneBanco, usuarioInstagram } from '../../lib/util';
 
 const MODALIDADES = { online: 'Online (vídeo no WhatsApp)', presencial_individual: 'Presencial individual', presencial_grupo: 'Presencial em grupo', consultoria: 'Consultoria', outro: 'Outro' };
 const PERIODOS = { avulso: 'Avulso', semanal: 'Semanal', mensal: 'Mensal', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual' };
@@ -60,7 +60,7 @@ export default function MinhaPagina() {
         const w = soDigitos(perfil.whatsapp);
         rodar(supabase.from('perfil').update({
           nome: perfil.nome?.trim() || 'Personal Trainer', titulo: perfil.titulo || null, cref: perfil.cref || null, bio: perfil.bio || null,
-          whatsapp: w ? telefoneBanco(w) : null, instagram: perfil.instagram || null, cidade: perfil.cidade || null,
+          whatsapp: w ? telefoneBanco(w) : null, instagram: usuarioInstagram(perfil.instagram) ? '@' + usuarioInstagram(perfil.instagram) : null, cidade: perfil.cidade || null,
           mensagem_whatsapp: perfil.mensagem_whatsapp || null
         }).eq('id', 1), 'Dados salvos.');
       }}>
@@ -85,7 +85,7 @@ export default function MinhaPagina() {
           <input className="input" type="tel" inputMode="tel" value={perfil.whatsapp || ''} onChange={(e) => setPerfil({ ...perfil, whatsapp: mascaraTelefone(e.target.value) })} />
         </label>
         <label className="field">Mensagem pronta do WhatsApp<input className="input" {...campo('mensagem_whatsapp')} /></label>
-        <label className="field">Instagram<input className="input" placeholder="@seuperfil" {...campo('instagram')} /></label>
+        <label className="field">Instagram<input className="input" placeholder="@seuperfil" autoCapitalize="none" {...campo('instagram')} /><span className="hint">Pode colar o @ ou o link do perfil.</span></label>
         <label className="field">Cidade<input className="input" {...campo('cidade')} /></label>
         <button type="submit" className="btn btn-ink">Salvar dados</button>
       </form>
