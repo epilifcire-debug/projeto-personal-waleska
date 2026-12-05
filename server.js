@@ -21,7 +21,9 @@ if (!existsSync(join(DIST, 'index.html')) || !existsSync(marca) || readFileSync(
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2'
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
 };
 
 // Trava de segurança: nunca publicar a chave service_role no navegador.
@@ -42,9 +44,9 @@ const publicConfig = `window.__ENV=${JSON.stringify({
   SUPABASE_ANON_KEY: chavePublica(process.env.SUPABASE_ANON_KEY)
 })};`;
 
-async function send(res, file, cache) {
+async function send(res, file, cache, extra = {}) {
   const body = await readFile(file);
-  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': cache });
+  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': cache, ...extra });
   res.end(body);
 }
 
@@ -64,7 +66,9 @@ const servidor = createServer(async (req, res) => {
         return await send(res, file, cache);
       }
     }
-    return await send(res, join(DIST, 'index.html'), 'no-cache'); // SPA
+    // Login e painel da personal ficam fora do Google.
+    const privada = /^\/(login|painel)(\/|$)/.test(path);
+    return await send(res, join(DIST, 'index.html'), 'no-cache', privada ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}); // SPA
   } catch (e) {
     console.error(e);
     const pagina = await readFile(join(DIST, 'erro.html')).catch(() => 'Erro');

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /login
+
+Sitemap: https://personalwaleska.shardweb.app/sitemap.xml
