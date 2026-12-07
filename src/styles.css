@@ -112,9 +112,24 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
   position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 }
-.tabbar nav { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.tabbar a { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 500; text-decoration: none; }
-.tabbar a.active { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+.tabbar nav { position: relative; max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tabbar a { position: relative; z-index: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 500; text-decoration: none; }
+.tabbar a.active { color: var(--acc-ink); font-weight: 600; transition: color .25s; }
+/* Indicador lilás que estica até a aba ativa. Posição vem do useStretchIndicator (src/lib/stretch.js). */
+.stretch-ind { position: absolute; top: var(--t, 0); left: var(--l, 0); width: var(--w, 0); height: var(--h, 0); z-index: 0; opacity: 0; pointer-events: none; border-radius: 12px; background: var(--acc); transition: opacity .2s; }
+/* No computador a barra vira menu lateral: aba colada no trilho lilás, com cantos curvados para dentro */
+@media (min-width: 900px) {
+  .panel { padding-left: 230px; }
+  .panel-main { padding-bottom: 40px; }
+  .tabbar { top: 0; right: auto; width: 230px; border-top: 0; border-right: 1px solid var(--line); padding: 24px 0 24px 12px; }
+  .tabbar::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 5px; background: var(--acc); }
+  .tabbar nav { display: flex; flex-direction: column; max-width: none; margin: 0; gap: 6px; }
+  .tabbar a { justify-content: flex-start; padding: 0 16px; margin-right: 12px; }
+  .stretch-ind { width: auto; right: 0; border-radius: 12px 0 0 12px; }
+  .stretch-ind::before, .stretch-ind::after { content: ""; position: absolute; right: 0; width: 12px; height: 12px; }
+  .stretch-ind::before { top: -12px; background: radial-gradient(circle at 0 0, transparent 11.5px, var(--acc) 12px); }
+  .stretch-ind::after { bottom: -12px; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--acc) 12px); }
+}
 
 .list-row { display: flex; flex-direction: column; gap: 10px; }
 .sep { height: 1px; background: var(--line); margin: 4px 0; }

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useStretchIndicator } from '../../lib/stretch';
 import { supabase } from '../../lib/supabase';
 import { IconeSair } from '../../components/Icones';
 import Leads from './Leads';
@@ -10,6 +11,10 @@ import Horarios from './Horarios';
 export default function Painel() {
   const nav = useNavigate();
   const [usuario, setUsuario] = useState(undefined); // undefined = carregando, null = sem acesso
+  const tabsRef = useRef(null);
+  const { pathname } = useLocation();
+  // depende de `usuario` também: o menu só existe depois que o acesso carrega
+  useStretchIndicator(tabsRef, `${pathname}|${Boolean(usuario)}`);
 
   useEffect(() => {
     let ativo = true;
@@ -51,7 +56,8 @@ export default function Painel() {
         </Routes>
       </main>
       <div className="tabbar">
-        <nav aria-label="Seções do painel">
+        <nav ref={tabsRef} aria-label="Seções do painel">
+          <span className="stretch-ind" aria-hidden="true" />
           <NavLink to="/painel" end>Leads</NavLink>
           <NavLink to="/painel/agenda">Agenda</NavLink>
           <NavLink to="/painel/horarios">Horários</NavLink>
