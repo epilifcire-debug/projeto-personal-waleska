@@ -25,6 +25,7 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 1. SQL Editor → rodar `supabase/schema.sql` (se já rodou alguma versão antes, rode primeiro `supabase/limpar.sql`).
 2. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
 3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
+4. Rodar `supabase/protecao-envios.sql` (limite contra spam no formulário público; teste local: `supabase/teste-protecao-envios.sh`).
 
 ## Variáveis de ambiente (painel da Shard Cloud)
 | Nome | Para quê |
