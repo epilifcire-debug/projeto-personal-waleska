@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { TelaSistema } from './components/ErroApp';
 import { configurado } from './lib/supabase';
 import Publica from './pages/Publica';
 import Login from './pages/Login';
@@ -18,7 +19,13 @@ export default function App() {
       <Route path="/" element={<Publica />} />
       <Route path="/login" element={<Login />} />
       <Route path="/painel/*" element={<Painel />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NaoEncontrada />} />
     </Routes>
   );
+}
+
+function NaoEncontrada() {
+  const ir = useNavigate();
+  return <TelaSistema titulo="Esse treino não está na ficha" texto="O endereço pode ter mudado. A página da Waleska continua no ar."
+    acao="Voltar ao início" onAcao={() => ir('/')} />;
 }
