@@ -44,9 +44,9 @@ const publicConfig = `window.__ENV=${JSON.stringify({
   SUPABASE_ANON_KEY: chavePublica(process.env.SUPABASE_ANON_KEY)
 })};`;
 
-async function send(res, file, cache, extra = {}) {
+async function send(res, file, cache, extra = {}, status = 200) {
   const body = await readFile(file);
-  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': cache, ...extra });
+  res.writeHead(status, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': cache, ...extra });
   res.end(body);
 }
 
@@ -68,7 +68,11 @@ const servidor = createServer(async (req, res) => {
     }
     // Login e painel da personal ficam fora do Google.
     const privada = /^\/(login|painel)(\/|$)/.test(path);
-    return await send(res, join(DIST, 'index.html'), 'no-cache', privada ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}); // SPA
+    // Rotas que existem no app (src/App.jsx). Qualquer outra recebe o mesmo
+    // index.html (o React mostra a tela "não encontrada"), mas com código 404.
+    const existe = path === '/' || privada;
+    const extra = privada || !existe ? { 'X-Robots-Tag': 'noindex, nofollow' } : {};
+    return await send(res, join(DIST, 'index.html'), 'no-cache', extra, existe ? 200 : 404); // SPA
   } catch (e) {
     console.error(e);
     const pagina = await readFile(join(DIST, 'erro.html')).catch(() => 'Erro');

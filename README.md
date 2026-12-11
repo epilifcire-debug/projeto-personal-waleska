@@ -15,10 +15,11 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 | Rota | O que tem |
 |---|---|
 | `/` | Página pública. Serviço → academia (presencial) → dia → horário livre → nome/WhatsApp → pedido. Depois abre o WhatsApp dela com a mensagem pronta. |
-| `/login` | Entra com **usuário ou e-mail**. Versão no rodapé. |
-| `/painel` | Leads (status novo/contatado/fechado/perdido), resumo de 30 dias. |
-| `/painel/agenda` | Horários do dia: confirmar, recusar, realizado, faltou, cancelar. |
-| `/painel/horarios` | Janelas de atendimento online e presencial, academias, folgas. |
+| `/login` | Entra com **usuário ou e-mail**. Versão embaixo do "by: efcsys". |
+| `/painel` | Leads (status novo/contatado/fechado/perdido, apagar), resumo de 30 dias. |
+| `/painel/agenda` | Horários do dia: confirmar, recusar, realizado, faltou, cancelar, apagar. |
+| `/painel/horarios` | Janelas de atendimento online e presencial, academias (ocultar ou apagar), folgas. |
+| outra rota | Tela "não encontrada" do app, com resposta HTTP 404. |
 | `/painel/pagina` | Dados da página, foto e capa, serviços, links e depoimentos. |
 
 ## Banco (Supabase)
@@ -44,4 +45,4 @@ Aplicação a partir deste repositório (branch `main`), Dockerfile na raiz, hea
 Lilás #BF98E9 sobre preto, da marca Waleska Melo, definidas em `src/styles.css` (`:root`). Para testar outra paleta sem mexer no código, preencha `perfil.tema` no banco, ex.: `{"acc":"#2340FF","cover":"#FFD23F"}`.
 
 ## Versão
-A cada envio, subir `version` no `package.json` (aparece no rodapé do login).
+A cada envio, subir `version` no `package.json`. Ela aparece embaixo do "by: efcsys" (que leva para https://www.efcsys.com) no login, na página pública, no painel e nas telas de erro.

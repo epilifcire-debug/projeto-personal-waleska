@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { SEMANA, SEMANA_LONGA, ehPresencial, hora, isoDia, lerPeriodo, linkWhats, proximosDias } from '../../lib/util';
+import { SEMANA, SEMANA_LONGA, dataCurta, ehPresencial, hora, isoDia, lerPeriodo, linkWhats, proximosDias } from '../../lib/util';
+import BotaoApagar, { apagarLinha } from '../../components/Apagar';
 
 const STATUS = {
   pendente: { label: 'Pendente', bg: 'var(--warn-bg)', ink: 'var(--warn-ink)' },
@@ -38,6 +39,14 @@ export default function Agenda() {
     setItens(itens.map((a) => (a.id === id ? { ...a, status } : a)));
     const { error } = await supabase.from('agendamentos').update({ status }).eq('id', id);
     if (error) { setItens(antes); setErro('Não foi possível atualizar o horário.'); }
+  }
+
+  async function apagar(a) {
+    setErro('');
+    const falha = await apagarLinha('agendamentos', a.id);
+    if (falha) { setErro(falha === 'sem-permissao' ? 'O banco não deixou apagar esse horário. Confira se o seu usuário é admin.' : 'Não foi possível apagar o horário.'); return false; }
+    setItens((atual) => atual.filter((x) => x.id !== a.id));
+    return true;
   }
 
   const ativos = (a) => a.status === 'pendente' || a.status === 'confirmado';
@@ -93,6 +102,9 @@ export default function Agenda() {
                   {(ACOES[a.status] || []).map(([s, rot, cls]) => (
                     <button key={s} type="button" className={`btn btn-sm ${cls}`} onClick={() => mudar(a.id, s)}>{rot}</button>
                   ))}
+                  <BotaoApagar titulo={`Apagar o horário de ${a.nome}, ${dataCurta(a.inicio)} às ${hora(a.inicio)}?`}
+                    detalhe="O horário volta a ficar livre na página. O lead dessa pessoa continua em Leads."
+                    onConfirmar={() => apagar(a)} />
                 </div>
               </div>
             </article>

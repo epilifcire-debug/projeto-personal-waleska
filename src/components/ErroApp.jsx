@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import Assinatura from './Assinatura';
 
 // Se algum erro de tela acontecer, mostra a página de erro do app em vez de tela branca.
 export default class ErroApp extends Component {
@@ -27,7 +28,7 @@ export function TelaSistema({ titulo, texto, acao, onAcao }) {
           <p style={{ color: 'var(--body)' }}>{texto}</p>
           <button type="button" className="btn btn-acc" style={{ marginTop: 12 }} onClick={onAcao}>{acao}</button>
         </main>
-        <footer className="sign" style={{ marginTop: 'auto' }}>by: efcsys</footer>
+        <Assinatura style={{ marginTop: 'auto' }} />
       </div>
   );
 }

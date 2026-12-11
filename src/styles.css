@@ -104,6 +104,12 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 
 .empty { border: 1px dashed var(--line-strong); border-radius: 16px; padding: 24px; text-align: center; color: var(--muted); font-size: 14px; background: var(--card); }
 .sign { text-align: center; font-size: 12px; color: var(--muted); padding: 32px 0 24px; }
+.sign-link { color: var(--muted); text-decoration: none; display: inline-block; padding: 6px 2px; }
+.sign-link:hover { color: var(--ink); text-decoration: underline; }
+.sign-versao { font-size: 11px; opacity: .8; }
+.confirmar { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--off); border: 1px solid var(--line-strong); }
+.confirmar .row { gap: 8px; flex-wrap: wrap; }
+.btn-perigo { background: var(--erro); color: var(--acc-ink); }
 
 /* Painel */
 .panel { min-height: 100dvh; display: flex; flex-direction: column; }

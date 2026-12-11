@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LinkEfcsys } from './Assinatura';
 
 // Registra o service worker e avisa quando sai versão nova do app.
 // Nunca recarrega sozinho: só depois do "Atualizar agora".
@@ -50,6 +51,7 @@ export default function AvisoAtualizacao() {
         </button>
         {!atualizando && <button type="button" className="btn btn-line" onClick={() => setNova(null)}>Depois</button>}
       </div>
+      <span className="tiny muted" style={{ textAlign: 'center' }}><LinkEfcsys /></span>
     </aside>
   );
 }

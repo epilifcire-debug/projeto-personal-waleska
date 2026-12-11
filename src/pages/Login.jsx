@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { mensagemErro } from '../lib/util';
+import Assinatura from '../components/Assinatura';
 
 export default function Login() {
   const nav = useNavigate();
@@ -55,10 +56,7 @@ export default function Login() {
         <Link to="/" className="small" style={{ alignSelf: 'center', minHeight: 44, display: 'flex', alignItems: 'center' }}>Ver página pública</Link>
       </form>
 
-      <div className="row tiny muted" style={{ marginTop: 'auto', justifyContent: 'space-between', paddingTop: 32 }}>
-        <span>by: efcsys</span>
-        <span>v{__APP_VERSION__}</span>
-      </div>
+      <Assinatura style={{ marginTop: 'auto' }} />
     </main>
   );
 }

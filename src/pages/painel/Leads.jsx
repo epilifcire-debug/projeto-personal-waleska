@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { dataHora, linkWhats, mascaraTelefone } from '../../lib/util';
+import BotaoApagar, { apagarLinha } from '../../components/Apagar';
 
 export const STATUS_LEAD = {
   novo: { label: 'Novo', bg: 'var(--warn-bg)', ink: 'var(--warn-ink)' },
@@ -31,6 +32,14 @@ export default function Leads() {
     setLeads(leads.map((l) => (l.id === id ? { ...l, status } : l)));
     const { error } = await supabase.from('leads').update({ status }).eq('id', id);
     if (error) { setLeads(antes); setErro('Não foi possível mudar o status.'); }
+  }
+
+  async function apagar(l) {
+    setErro('');
+    const falha = await apagarLinha('leads', l.id);
+    if (falha) { setErro(falha === 'sem-permissao' ? 'O banco não deixou apagar esse lead. Confira se o seu usuário é admin.' : 'Não foi possível apagar o lead.'); return false; }
+    setLeads((atual) => atual.filter((x) => x.id !== l.id));
+    return true;
   }
 
   return (
@@ -73,7 +82,7 @@ export default function Leads() {
               <span className="small" style={{ color: 'var(--body)' }}>{l.servicos?.titulo || 'Sem serviço'}{l.objetivo ? ` · ${l.objetivo}` : ''}</span>
               {l.mensagem && <p className="small muted" style={{ whiteSpace: 'pre-line' }}>{l.mensagem}</p>}
               <span className="tiny muted">{dataHora(l.criado_em)} · {mascaraTelefone(l.whatsapp.replace(/^55/, ''))}</span>
-              <div className="row" style={{ gap: 8, marginTop: 4 }}>
+              <div className="row" style={{ gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
                 <a className="btn btn-acc btn-sm" style={{ flex: 1 }} href={linkWhats(l.whatsapp, `Olá, ${l.nome.split(' ')[0]}! Recebi seu contato pela minha página.`)} target="_blank" rel="noopener">
                   Chamar no WhatsApp
                 </a>
@@ -81,6 +90,9 @@ export default function Leads() {
                 <select id={`st-${l.id}`} className="input" style={{ width: 'auto', minHeight: 40, fontSize: 14 }} value={l.status} onChange={(e) => mudarStatus(l.id, e.target.value)}>
                   {Object.entries(STATUS_LEAD).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
+                <BotaoApagar titulo={`Apagar o lead de ${l.nome}?`}
+                  detalhe="Sai da lista de interessados. Um horário marcado por essa pessoa continua na Agenda."
+                  onConfirmar={() => apagar(l)} />
               </div>
             </article>
           );

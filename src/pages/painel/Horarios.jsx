@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { SEMANA, SEMANA_LONGA, dataHora, lerPeriodo } from '../../lib/util';
+import BotaoApagar, { apagarLinha } from '../../components/Apagar';
 
 const corta = (t) => (t || '').slice(0, 5);
 
@@ -26,6 +27,15 @@ export default function Horarios() {
     setErro('');
     const { error } = await promessa;
     if (error) setErro(msg); else carregar();
+  }
+
+  async function apagarAcademia(a) {
+    setErro('');
+    const falha = await apagarLinha('academias', a.id);
+    if (falha === 'em-uso') { setErro(`A ${a.nome} tem treinos na agenda, então não dá para apagar. Apague esses horários na Agenda ou use Ocultar.`); return false; }
+    if (falha) { setErro(falha === 'sem-permissao' ? 'O banco não deixou apagar a academia. Confira se o seu usuário é admin.' : 'Não foi possível apagar a academia.'); return false; }
+    carregar();
+    return true;
   }
 
   return (
@@ -54,14 +64,19 @@ export default function Horarios() {
         <h2 style={{ fontSize: 18 }}>Academias</h2>
         {academias.length === 0 && <div className="empty">Cadastre as academias onde você atende presencialmente.</div>}
         {academias.map((a) => (
-          <div key={a.id} className="card row" style={{ padding: '12px 16px', justifyContent: 'space-between', gap: 8 }}>
-            <div className="stack" style={{ minWidth: 0 }}>
+          <div key={a.id} className="card row" style={{ padding: '12px 16px', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <div className="stack" style={{ minWidth: 0, flex: 1 }}>
               <strong className="small">{a.nome}</strong>
               {a.endereco && <span className="tiny muted">{a.endereco}</span>}
             </div>
-            <button type="button" className="btn btn-line btn-sm" onClick={() => rodar(supabase.from('academias').update({ ativo: !a.ativo }).eq('id', a.id), 'Não foi possível atualizar.')}>
-              {a.ativo ? 'Ocultar' : 'Mostrar'}
-            </button>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-line btn-sm" onClick={() => rodar(supabase.from('academias').update({ ativo: !a.ativo }).eq('id', a.id), 'Não foi possível atualizar.')}>
+                {a.ativo ? 'Ocultar' : 'Mostrar'}
+              </button>
+              <BotaoApagar titulo={`Apagar a academia ${a.nome}?`}
+                detalhe="Os horários presenciais liberados só para ela também saem. Isso não pode ser desfeito."
+                onConfirmar={() => apagarAcademia(a)} />
+            </div>
           </div>
         ))}
         <NovaAcademia onSalvar={(dados) => rodar(supabase.from('academias').insert({ ...dados, ordem: academias.length }), 'Não foi possível salvar a academia.')} />

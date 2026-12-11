@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'reac
 import { useStretchIndicator } from '../../lib/stretch';
 import { supabase } from '../../lib/supabase';
 import { IconeSair } from '../../components/Icones';
+import Assinatura from '../../components/Assinatura';
 import Leads from './Leads';
 import Agenda from './Agenda';
 import MinhaPagina from './MinhaPagina';
@@ -54,6 +55,7 @@ export default function Painel() {
           <Route path="horarios" element={<Horarios />} />
           <Route path="*" element={<Navigate to="/painel" replace />} />
         </Routes>
+        <Assinatura />
       </main>
       <div className="tabbar">
         <nav ref={tabsRef} aria-label="Seções do painel">

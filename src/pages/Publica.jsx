@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Assinatura from '../components/Assinatura';
 import { supabase } from '../lib/supabase';
 import { aplicarTema, ehPresencial, linkWhats, preco, PERIODO, registrarEvento, usuarioInstagram } from '../lib/util';
 import { IconeCheck, IconeInsta, IconeWhats } from '../components/Icones';
@@ -131,9 +132,7 @@ export default function Publica() {
         </section>
       )}
 
-      <footer className="sign">
-        by: efcsys · <Link to="/login" style={{ color: 'var(--muted)' }}>Área da personal</Link>
-      </footer>
+      <Assinatura extra={<> · <Link to="/login" className="sign-link">Área da personal</Link></>} />
     </main>
   );
 }
