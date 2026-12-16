@@ -31,6 +31,18 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
 
   useEffect(() => { setDia(null); setSlots(null); setInicio(null); }, [academia]);
 
+  // Dias sem nenhum horário livre ficam apagados, para a pessoa não tocar num dia vazio.
+  const [semVaga, setSemVaga] = useState(() => new Set());
+  useEffect(() => {
+    setSemVaga(new Set());
+    if (!servico.agendavel || (presencial && !academia) || !dias.length) return;
+    let ativo = true;
+    Promise.all(dias.map((d) => supabase.rpc('horarios_livres', { p_dia: d.iso, p_servico: servico.id, p_academia: presencial ? academia : null })
+      .then(({ data, error }) => (!error && Array.isArray(data) && data.length === 0 ? d.iso : null), () => null)))
+      .then((vazios) => { if (ativo) setSemVaga(new Set(vazios.filter(Boolean))); });
+    return () => { ativo = false; };
+  }, [dias, academia, servico, presencial, recarga]);
+
   useEffect(() => {
     if (!servico.agendavel || !dia || (presencial && !academia)) return;
     let ativo = true;
@@ -137,7 +149,8 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
                 <div className="scroll-x">
                   {dias.map((d) => (
                     <button key={d.iso} type="button" className="day" aria-pressed={dia === d.iso} onClick={() => setDia(d.iso)}
-                      aria-label={`${SEMANA_LONGA[d.dow]}, ${d.dia}/${d.mes}`}>
+                      disabled={semVaga.has(d.iso)}
+                      aria-label={`${SEMANA_LONGA[d.dow]}, ${d.dia}/${d.mes}${semVaga.has(d.iso) ? ', sem horários livres' : ''}`}>
                       <span>{d.iso === isoDia(new Date()) ? 'Hoje' : SEMANA[d.dow]}</span>
                       <strong>{String(d.dia).padStart(2, '0')}</strong>
                       <span>{String(d.mes).padStart(2, '0')}</span>

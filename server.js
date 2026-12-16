@@ -51,7 +51,14 @@ async function send(res, file, cache, extra = {}, status = 200) {
 }
 
 const servidor = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let path;
+  try {
+    // Endereço com % quebrado (ex.: /%E0) lançava erro fora do try e derrubava o servidor inteiro.
+    path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Endereço inválido');
+  }
   try {
     if (path === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
     if (path === '/config.js') {

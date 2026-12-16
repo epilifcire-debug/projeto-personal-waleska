@@ -68,7 +68,7 @@ export default function Agenda() {
               aria-label={`${SEMANA_LONGA[x.dow]}, ${x.dia}/${x.mes}, ${n} horários`}>
               <span>{x.iso === isoDia(new Date()) ? 'Hoje' : SEMANA[x.dow]}</span>
               <strong>{String(x.dia).padStart(2, '0')}</strong>
-              <span>{n ? `${n} treino${n > 1 ? 's' : ''}` : '–'}</span>
+              <span>{n ? `${n} ${n > 1 ? 'horários' : 'horário'}` : '–'}</span>
             </button>
           );
         })}

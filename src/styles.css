@@ -86,6 +86,7 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 }
 .day strong { font-size: 18px; }
 .day span { font-size: 12px; }
+.day:disabled { opacity: 0.4; cursor: not-allowed; }
 .day[aria-pressed='true'] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 
