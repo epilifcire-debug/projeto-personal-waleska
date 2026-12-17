@@ -19,7 +19,7 @@ export default function Login() {
       // Aceita nome de usuário OU e-mail
       let email = login.trim();
       if (!email.includes('@')) {
-        const { data, error } = await supabase.rpc('email_para_login', { p_login: email });
+        const { data, error } = await supabase.rpc('email_para_login', { p_login: email, p_senha: senha });
         if (error) throw error;
         if (!data) throw new Error('Invalid login');
         email = data;

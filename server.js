@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 
 const PORT = Number(process.env.PORT) || 80;
 const DIST = join(process.cwd(), 'dist');
@@ -66,7 +66,7 @@ const servidor = createServer(async (req, res) => {
       return res.end(publicConfig);
     }
     const file = normalize(join(DIST, path));
-    if (file.startsWith(DIST) && path !== '/') {
+    if (file.startsWith(DIST + sep) && path !== '/') {
       const s = await stat(file).catch(() => null);
       if (s && s.isFile()) {
         const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';

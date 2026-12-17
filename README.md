@@ -25,6 +25,7 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 
 ## Banco (Supabase)
 1. SQL Editor → rodar `supabase/schema.sql` (se já rodou alguma versão antes, rode primeiro `supabase/limpar.sql`).
+2. Quem instalou antes da v1.5.1: rodar `supabase/seguranca-login.sql` (login por usuário sem expor o e-mail).
 2. Rodar `supabase/alunos.sql` (tabela de alunos; já está no schema.sql para instalações novas).
 3. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
 3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.

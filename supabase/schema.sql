@@ -160,17 +160,21 @@ grant execute on function private.is_admin(), private.is_admin_master() to anon,
 
 -- Login por username: devolve o e-mail de login do Auth.
 -- Usuários sem e-mail são criados no Auth como <username>@login.local
-create or replace function public.email_para_login(p_login text)
-returns text language sql stable security definer set search_path = '' as $$
-  select u.email::text
+create or replace function public.email_para_login(p_login text, p_senha text)
+returns text language plpgsql volatile security definer set search_path = '' as $$
+declare v_email text;
+begin
+  select u.email::text into v_email
   from auth.users u
   join public.usuarios p on p.id = u.id
-  where lower(p.username::text) = lower(trim(p_login))
-     or lower(p.email::text)    = lower(trim(p_login))
+  where (lower(p.username::text) = lower(trim(p_login)) or lower(p.email::text) = lower(trim(p_login)))
+    and u.encrypted_password = extensions.crypt(p_senha, u.encrypted_password)
   limit 1;
-$$;
-revoke all on function public.email_para_login(text) from public;
-grant execute on function public.email_para_login(text) to anon, authenticated;
+  if v_email is null then perform pg_sleep(1); end if;
+  return v_email;
+end $$;
+revoke all on function public.email_para_login(text, text) from public;
+grant execute on function public.email_para_login(text, text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- RLS
