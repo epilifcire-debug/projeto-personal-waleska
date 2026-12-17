@@ -20,11 +20,13 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 | `/painel/agenda` | Horários do dia: confirmar, recusar, realizado, faltou, cancelar, apagar. |
 | `/painel/horarios` | Janelas de atendimento online e presencial, academias (ocultar ou apagar), folgas. |
 | outra rota | Tela "não encontrada" do app, com resposta HTTP 404. |
+| `/painel/alunos` | Alunos com nome, CPF, celular e vencimento do pacote: vencidos, vencendo em 7 dias, lembrete no WhatsApp, "Pago · +1 mês". |
 | `/painel/pagina` | Dados da página, foto e capa, serviços, links e depoimentos. |
 
 ## Banco (Supabase)
 1. SQL Editor → rodar `supabase/schema.sql` (se já rodou alguma versão antes, rode primeiro `supabase/limpar.sql`).
-2. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
+2. Rodar `supabase/alunos.sql` (tabela de alunos; já está no schema.sql para instalações novas).
+3. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
 3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
 4. Rodar `supabase/protecao-envios.sql` (limite contra spam no formulário público; teste local: `supabase/teste-protecao-envios.sh`).
 

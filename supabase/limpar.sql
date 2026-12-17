@@ -8,7 +8,7 @@
 drop view if exists public.resumo_30d;
 
 drop table if exists
-  public.agendamentos, public.bloqueios, public.disponibilidade, public.academias,
+  public.alunos, public.agendamentos, public.bloqueios, public.disponibilidade, public.academias,
   public.eventos, public.leads, public.depoimentos, public.links, public.servicos,
   public.usuarios, public.perfil, public.personais
 cascade;

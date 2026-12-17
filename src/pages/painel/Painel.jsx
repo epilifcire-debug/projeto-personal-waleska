@@ -8,6 +8,7 @@ import Leads from './Leads';
 import Agenda from './Agenda';
 import MinhaPagina from './MinhaPagina';
 import Horarios from './Horarios';
+import Alunos from './Alunos';
 
 export default function Painel() {
   const nav = useNavigate();
@@ -53,6 +54,7 @@ export default function Painel() {
           <Route path="agenda" element={<Agenda />} />
           <Route path="pagina" element={<MinhaPagina />} />
           <Route path="horarios" element={<Horarios />} />
+          <Route path="alunos" element={<Alunos />} />
           <Route path="*" element={<Navigate to="/painel" replace />} />
         </Routes>
         <Assinatura />
@@ -63,6 +65,7 @@ export default function Painel() {
           <NavLink to="/painel" end>Leads</NavLink>
           <NavLink to="/painel/agenda">Agenda</NavLink>
           <NavLink to="/painel/horarios">Horários</NavLink>
+          <NavLink to="/painel/alunos">Alunos</NavLink>
           <NavLink to="/painel/pagina">Página</NavLink>
         </nav>
       </div>

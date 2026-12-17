@@ -119,7 +119,7 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
   position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 }
-.tabbar nav { position: relative; max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tabbar nav { position: relative; max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .tabbar a { position: relative; z-index: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .tabbar a.active { color: var(--acc-ink); font-weight: 600; transition: color .25s; }
 /* Indicador lilás que estica até a aba ativa. Posição vem do useStretchIndicator (src/lib/stretch.js). */

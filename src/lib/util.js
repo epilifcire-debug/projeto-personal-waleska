@@ -79,3 +79,26 @@ export function usuarioInstagram(v) {
   s = s.replace(/^@+\s*/, '').split(/[/?#\s]/)[0];
   return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s : '';
 }
+
+// CPF: máscara 000.000.000-00 e validação pelos dígitos verificadores
+export function mascaraCpf(v) {
+  const d = soDigitos(v).slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
+}
+export function cpfValido(v) {
+  const d = soDigitos(v);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+
+// Datas sem hora (YYYY-MM-DD): dias até a data e "+1 mês" sem pular para o mês seguinte (31/01 → 28/02)
+const utc = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+export const diasAte = (iso, hoje = isoDia(new Date())) => Math.round((utc(iso) - utc(hoje)) / 86400000);
+export function somarMeses(iso, n = 1) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const ultimo = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  const r = new Date(Date.UTC(y, m - 1 + n, Math.min(d, ultimo)));
+  return r.toISOString().slice(0, 10);
+}
+export const dataBr = (iso) => iso.split('-').reverse().join('/');
