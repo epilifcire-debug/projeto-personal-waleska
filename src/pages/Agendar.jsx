@@ -54,6 +54,10 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
 
   const acad = academias.find((a) => a.id === academia);
   const telOk = soDigitos(form.whatsapp).length >= 10;
+  const combinarWhats = perfil.whatsapp && (
+    <a className="btn btn-acc btn-sm" href={linkWhats(perfil.whatsapp, `Olá! Quero marcar ${servico.titulo.toLowerCase()}. Qual horário você tem?`)}
+      target="_blank" rel="noopener" onClick={() => registrarEvento('clique_whatsapp')}>Combinar pelo WhatsApp</a>
+  );
   const pronto = form.nome.trim().length >= 2 && telOk && (!servico.agendavel || inicio) && (!presencial || academia);
 
   async function enviar(e) {
@@ -130,7 +134,7 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
         {presencial && (
           <fieldset className="stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
             <legend className="small" style={{ fontWeight: 600, marginBottom: 8 }}>Em qual academia?</legend>
-            {academias.length === 0 && <div className="empty">Nenhuma academia cadastrada ainda.</div>}
+            {academias.length === 0 && <div className="empty stack" style={{ gap: 10 }}><span>Nenhuma academia cadastrada ainda.</span>{combinarWhats}</div>}
             {academias.map((a) => (
               <button key={a.id} type="button" className="option" aria-pressed={academia === a.id} onClick={() => setAcademia(a.id)}>
                 <strong className="small">{a.nome}</strong>
@@ -144,7 +148,12 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
           <fieldset className="stack" style={{ gap: 10, border: 0, padding: 0, margin: 0 }}>
             <legend className="small" style={{ fontWeight: 600, marginBottom: 8 }}>Escolha o dia</legend>
             {dias.length === 0
-              ? <div className="empty">Ainda não há dias liberados{presencial ? ' nessa academia' : ''}.</div>
+              ? (
+                <div className="empty stack" style={{ gap: 10 }}>
+                  <span>Ainda não há dias liberados{presencial ? ' nessa academia' : ''}.</span>
+                  {combinarWhats}
+                </div>
+              )
               : (
                 <div className="scroll-x">
                   {dias.map((d) => (
