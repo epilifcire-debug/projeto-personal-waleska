@@ -6,6 +6,7 @@
 -- =====================================================================
 
 drop view if exists public.resumo_30d;
+drop table if exists private.tentativas_login;
 
 drop table if exists
   public.alunos, public.agendamentos, public.bloqueios, public.disponibilidade, public.academias,
@@ -22,7 +23,8 @@ begin
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where (n.nspname = 'public'  and p.proname in ('email_para_login', 'horarios_livres', 'pedir_agendamento'))
        or (n.nspname = 'private' and p.proname in ('touch_atualizado_em', 'is_admin', 'is_admin_master',
-                                                    'meu_personal_id', 'servico_presencial', 'aluno_do_lead'))
+                                                    'meu_personal_id', 'servico_presencial', 'aluno_do_lead',
+                                                    'ip_hash', 'limite_leads', 'limite_agendamentos', 'limite_eventos'))
   loop
     execute format('drop function if exists %s cascade', f.sig);
   end loop;

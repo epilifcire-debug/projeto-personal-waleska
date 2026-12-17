@@ -119,7 +119,7 @@ export default function Alunos() {
               )}
               {a.ativo && a.vencimento && (
                 <button type="button" className="btn btn-line btn-sm"
-                  onClick={() => rodar(supabase.from('alunos').update({ vencimento: somarMeses(a.vencimento) }).eq('id', a.id), 'Não foi possível renovar.')}>
+                  onClick={() => rodar(supabase.from('alunos').update({ vencimento: somarMeses(a.vencimento < isoDia(new Date()) ? isoDia(new Date()) : a.vencimento) }).eq('id', a.id), 'Não foi possível renovar.')}>
                   Pago · +1 mês
                 </button>
               )}

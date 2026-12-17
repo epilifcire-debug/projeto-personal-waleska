@@ -67,6 +67,7 @@ export function mensagemErro(e) {
   if (msg.includes('Horário indisponível')) return 'Esse horário acabou de ser reservado. Escolha outro, por favor.';
   if (msg.includes('Muitos pedidos')) return 'Muitos pedidos agora. Tente de novo em alguns minutos ou chame a Waleska no WhatsApp.';
   if (msg.includes('Escolha a academia')) return 'Escolha a academia antes de pedir o horário.';
+  if (msg.includes('Muitas tentativas')) return 'Muitas tentativas erradas. Espere 15 minutos e tente de novo.';
   if (msg.includes('Invalid login')) return 'Usuário ou senha não conferem.';
   if (msg.includes('Failed to fetch')) return 'Sem conexão. Confira a internet e tente de novo.';
   return 'Não deu certo agora. Tente de novo em instantes.';

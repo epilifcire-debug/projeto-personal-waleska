@@ -10,22 +10,47 @@ export const STATUS_LEAD = {
   perdido: { label: 'Perdido', bg: 'var(--mute-bg)', ink: 'var(--mute-ink)' }
 };
 
+const POR_PAGINA = 50;
+
 export default function Leads() {
   const [filtro, setFiltro] = useState('todos');
   const [leads, setLeads] = useState(null);
   const [resumo, setResumo] = useState(null);
   const [erro, setErro] = useState('');
+  const [temMais, setTemMais] = useState(false);
+  const [carregando, setCarregando] = useState(false);
 
   useEffect(() => {
     supabase.from('resumo_30d').select('*').maybeSingle().then(({ data }) => setResumo(data || {}));
   }, []);
 
-  useEffect(() => {
-    let q = supabase.from('leads').select('*, servicos(titulo)').order('criado_em', { ascending: false }).limit(200);
+  function buscar(antesDe) {
+    let q = supabase.from('leads').select('*, servicos(titulo)').order('criado_em', { ascending: false }).limit(POR_PAGINA + 1);
     if (filtro !== 'todos') q = q.eq('status', filtro);
-    setLeads(null);
-    q.then(({ data, error }) => { if (error) setErro('Não foi possível carregar os leads.'); setLeads(data || []); });
+    if (antesDe) q = q.lt('criado_em', antesDe);
+    return q;
+  }
+
+  useEffect(() => {
+    let vivo = true;
+    setLeads(null); setErro('');
+    buscar().then(({ data, error }) => {
+      if (!vivo) return;
+      if (error) setErro('Não foi possível carregar os leads.');
+      setTemMais((data || []).length > POR_PAGINA);
+      setLeads((data || []).slice(0, POR_PAGINA));
+    });
+    return () => { vivo = false; };
   }, [filtro]);
+
+  async function carregarMais() {
+    setCarregando(true);
+    const { data, error } = await buscar(leads[leads.length - 1].criado_em);
+    setCarregando(false);
+    if (error) { setErro('Não foi possível carregar mais leads.'); return; }
+    setTemMais(data.length > POR_PAGINA);
+    setLeads((atual) => [...atual, ...data.slice(0, POR_PAGINA).filter((n) => !atual.some((a) => a.id === n.id))]);
+  }
 
   async function mudarStatus(id, status) {
     const antes = leads;
@@ -98,6 +123,11 @@ export default function Leads() {
           );
         })}
       </div>
+      {temMais && leads?.length > 0 && (
+        <button type="button" className="btn btn-line" disabled={carregando} onClick={carregarMais}>
+          {carregando ? 'Carregando…' : 'Carregar mais'}
+        </button>
+      )}
     </div>
   );
 }
