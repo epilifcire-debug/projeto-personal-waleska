@@ -69,7 +69,8 @@ const servidor = createServer(async (req, res) => {
     if (file.startsWith(DIST + sep) && path !== '/') {
       const s = await stat(file).catch(() => null);
       if (s && s.isFile()) {
-        const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';
+        // sw.js com no-store: senão a Cloudflare da Shard guarda o .js por 4 h e o aviso de versão nova atrasa.
+        const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : path === '/sw.js' ? 'no-store' : 'no-cache';
         return await send(res, file, cache);
       }
     }
