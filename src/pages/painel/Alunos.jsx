@@ -3,17 +3,8 @@ import { supabase } from '../../lib/supabase';
 import {
   cpfValido, dataBr, diasAte, isoDia, linkWhats, mascaraCpf, mascaraTelefone, soDigitos, somarMeses, telefoneBanco
 } from '../../lib/util';
+import { faltaTabela, mensagemErroAluno, situacao } from '../../lib/alunos';
 import BotaoApagar, { apagarLinha } from '../../components/Apagar';
-
-function situacao(a) {
-  if (!a.vencimento) return { chave: 'sem-pacote', label: 'Sem pacote', bg: 'var(--tag)', ink: 'var(--cover-ink)', texto: 'Ainda não fechou um pacote' };
-  if (!a.ativo) return { chave: 'inativo', label: 'Inativo', bg: 'var(--mute-bg)', ink: 'var(--mute-ink)', texto: `Venceu em ${dataBr(a.vencimento)}` };
-  const d = diasAte(a.vencimento);
-  if (d < 0) return { chave: 'vencido', label: 'Vencido', bg: 'var(--warn-bg)', ink: 'var(--erro)', texto: `Venceu há ${-d} dia${d === -1 ? '' : 's'} (${dataBr(a.vencimento)})` };
-  if (d === 0) return { chave: 'vencendo', label: 'Vence hoje', bg: 'var(--warn-bg)', ink: 'var(--warn-ink)', texto: `Vence hoje (${dataBr(a.vencimento)})` };
-  if (d <= 7) return { chave: 'vencendo', label: `${d} dia${d === 1 ? '' : 's'}`, bg: 'var(--info-bg)', ink: 'var(--info-ink)', texto: `Vence em ${d} dia${d === 1 ? '' : 's'} (${dataBr(a.vencimento)})` };
-  return { chave: 'em-dia', label: 'Em dia', bg: 'var(--ok-bg)', ink: 'var(--ok-ink)', texto: `Vence em ${dataBr(a.vencimento)}` };
-}
 
 const FILTROS = [['todos', 'Todos'], ['sem-pacote', 'Sem pacote'], ['vencido', 'Vencidos'], ['vencendo', 'Vencendo'], ['em-dia', 'Em dia'], ['inativo', 'Inativos']];
 const OBJETIVOS = ['Emagrecimento', 'Ganho de massa', 'Condicionamento', 'Saúde e qualidade de vida', 'Outro'];
@@ -27,7 +18,7 @@ export default function Alunos() {
 
   async function carregar() {
     const { data, error } = await supabase.from('alunos').select('*').order('vencimento', { nullsFirst: false });
-    if (error) setErro(error.code === '42P01' ? 'Falta criar a tabela de alunos: rode o supabase/alunos.sql no Supabase.' : 'Não foi possível carregar os alunos.');
+    if (error) setErro(faltaTabela(error) ? 'Falta criar a tabela de alunos: rode o supabase/alunos.sql no Supabase.' : 'Não foi possível carregar os alunos.');
     setAlunos(data || []);
   }
   useEffect(() => { carregar(); }, []);
@@ -35,7 +26,7 @@ export default function Alunos() {
   async function rodar(promessa, msg) {
     setErro('');
     const { error } = await promessa;
-    if (error) { setErro(error.code === '23505' ? 'Já existe um aluno com esse CPF.' : msg); return false; }
+    if (error) { setErro(mensagemErroAluno(error, msg)); return false; }
     carregar();
     return true;
   }

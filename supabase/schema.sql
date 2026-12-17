@@ -170,7 +170,7 @@ begin
   where (lower(p.username::text) = lower(trim(p_login)) or lower(p.email::text) = lower(trim(p_login)))
     and u.encrypted_password = extensions.crypt(p_senha, u.encrypted_password)
   limit 1;
-  if v_email is null then perform pg_sleep(1); end if;
+  -- o bloqueio de tentativas fica no seguranca.sql (rodar depois deste arquivo)
   return v_email;
 end $$;
 revoke all on function public.email_para_login(text, text) from public;
@@ -481,8 +481,9 @@ for each row execute function private.aluno_do_lead();
 
 -- Puxa quem já agendou antes desta versão
 insert into public.alunos (nome, celular, objetivo)
-select distinct on (whatsapp) nome, whatsapp, objetivo
+select distinct on (whatsapp) trim(nome), whatsapp, objetivo
 from public.leads
+where length(trim(nome)) between 2 and 120   -- lead antigo com nome curto não derruba o script
 order by whatsapp, criado_em desc
 on conflict (celular) where celular is not null do nothing;
 

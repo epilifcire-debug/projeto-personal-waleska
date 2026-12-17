@@ -58,6 +58,8 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
     <a className="btn btn-acc btn-sm" href={linkWhats(perfil.whatsapp, `Olá! Quero marcar ${servico.titulo.toLowerCase()}. Qual horário você tem?`)}
       target="_blank" rel="noopener" onClick={() => registrarEvento('clique_whatsapp')}>Combinar pelo WhatsApp</a>
   );
+  // Todos os dias liberados estão sem horário livre: também oferece o WhatsApp.
+  const tudoOcupado = dias.length > 0 && dias.every((d) => semVaga.has(d.iso));
   const pronto = form.nome.trim().length >= 2 && telOk && (!servico.agendavel || inicio) && (!presencial || academia);
 
   async function enviar(e) {
@@ -167,6 +169,12 @@ export default function Agendar({ servico, perfil, academias, disp, voltar }) {
                   ))}
                 </div>
               )}
+            {tudoOcupado && (
+              <div className="empty stack" style={{ gap: 10 }}>
+                <span>Os próximos dias estão com a agenda cheia.</span>
+                {combinarWhats}
+              </div>
+            )}
 
             {dia && (
               <div className="stack" style={{ gap: 8, paddingTop: 6 }}>

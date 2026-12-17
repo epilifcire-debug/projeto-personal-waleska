@@ -1,6 +1,8 @@
 -- Proteção contra spam nos envios da página pública (rodar uma vez no SQL Editor; pode repetir).
 -- Vale para os dois caminhos: lead direto e pedir_agendamento (que também grava um lead).
 -- Admin logado no painel não tem limite.
+-- ATENÇÃO: depois deste arquivo, rode o seguranca.sql de novo. Ele troca o limite daqui por um
+-- que também conta por aparelho (IP); rodar só este arquivo volta o limite antigo.
 
 -- 1) Tamanho máximo dos campos que ainda não tinham limite
 alter table public.leads drop constraint if exists leads_objetivo_tamanho;

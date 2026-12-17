@@ -25,11 +25,14 @@ Projeto EFCsys (padrão: [efcsys-skills](https://github.com/epilifcire-debug/efc
 
 ## Banco (Supabase)
 1. SQL Editor → rodar `supabase/schema.sql` (se já rodou alguma versão antes, rode primeiro `supabase/limpar.sql`).
-2. Rodar `supabase/protecao-envios.sql` e depois `supabase/seguranca.sql` (limites contra spam por número e por aparelho, e login protegido). Quem já instalou: rodar os dois de novo (pode repetir).
-2. Rodar `supabase/alunos.sql` (tabela de alunos; já está no schema.sql para instalações novas).
-3. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
-3. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
-4. Rodar `supabase/protecao-envios.sql` (limite contra spam no formulário público; teste local: `supabase/teste-protecao-envios.sh`).
+2. Rodar `supabase/protecao-envios.sql` e **depois** `supabase/seguranca.sql` (limites contra spam por número e por aparelho, e login protegido). Pode repetir, mas sempre nessa ordem: o `protecao-envios.sql` sozinho volta o limite antigo, sem o limite por aparelho.
+3. Rodar `supabase/alunos.sql` (tabela de alunos; já está no schema.sql para instalações novas; pode repetir).
+4. Rodar `supabase/seed-inicial.sql` (perfil e os dois serviços).
+5. Authentication → Users → criar Eric e Waleska (Auto Confirm) → rodar `supabase/admin-master.sql`.
+
+## Testes
+- Banco: `bash tests/db/run.sh` (Postgres 16 local, nunca o Supabase de produção): alunos automáticos, login protegido e limites contra spam.
+- Funções e servidor: `node --test tests/*.test.mjs` (sem instalar nada).
 
 ## Variáveis de ambiente (painel da Shard Cloud)
 | Nome | Para quê |

@@ -87,9 +87,10 @@ begin
     and u.encrypted_password = extensions.crypt(p_senha, u.encrypted_password)
   limit 1;
 
+  -- sem pg_sleep: a espera prendia uma conexão do banco por 1 s a cada chamada e deixava
+  -- qualquer um travar o site com nomes inventados; o bloqueio de 5 tentativas já segura a força bruta.
   if v_email is null then
     insert into private.tentativas_login (chave) values (v_chave);
-    perform pg_sleep(1);
   else
     delete from private.tentativas_login where chave = v_chave;
   end if;
