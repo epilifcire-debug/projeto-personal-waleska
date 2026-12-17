@@ -22,7 +22,7 @@ begin
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where (n.nspname = 'public'  and p.proname in ('email_para_login', 'horarios_livres', 'pedir_agendamento'))
        or (n.nspname = 'private' and p.proname in ('touch_atualizado_em', 'is_admin', 'is_admin_master',
-                                                    'meu_personal_id', 'servico_presencial'))
+                                                    'meu_personal_id', 'servico_presencial', 'aluno_do_lead'))
   loop
     execute format('drop function if exists %s cascade', f.sig);
   end loop;

@@ -6,6 +6,7 @@ import {
 import BotaoApagar, { apagarLinha } from '../../components/Apagar';
 
 function situacao(a) {
+  if (!a.vencimento) return { chave: 'sem-pacote', label: 'Sem pacote', bg: 'var(--tag)', ink: 'var(--cover-ink)', texto: 'Ainda não fechou um pacote' };
   if (!a.ativo) return { chave: 'inativo', label: 'Inativo', bg: 'var(--mute-bg)', ink: 'var(--mute-ink)', texto: `Venceu em ${dataBr(a.vencimento)}` };
   const d = diasAte(a.vencimento);
   if (d < 0) return { chave: 'vencido', label: 'Vencido', bg: 'var(--warn-bg)', ink: 'var(--erro)', texto: `Venceu há ${-d} dia${d === -1 ? '' : 's'} (${dataBr(a.vencimento)})` };
@@ -14,7 +15,8 @@ function situacao(a) {
   return { chave: 'em-dia', label: 'Em dia', bg: 'var(--ok-bg)', ink: 'var(--ok-ink)', texto: `Vence em ${dataBr(a.vencimento)}` };
 }
 
-const FILTROS = [['todos', 'Todos'], ['vencido', 'Vencidos'], ['vencendo', 'Vencendo'], ['em-dia', 'Em dia'], ['inativo', 'Inativos']];
+const FILTROS = [['todos', 'Todos'], ['sem-pacote', 'Sem pacote'], ['vencido', 'Vencidos'], ['vencendo', 'Vencendo'], ['em-dia', 'Em dia'], ['inativo', 'Inativos']];
+const OBJETIVOS = ['Emagrecimento', 'Ganho de massa', 'Condicionamento', 'Saúde e qualidade de vida', 'Outro'];
 
 export default function Alunos() {
   const [alunos, setAlunos] = useState(null);
@@ -24,7 +26,7 @@ export default function Alunos() {
   const [erro, setErro] = useState('');
 
   async function carregar() {
-    const { data, error } = await supabase.from('alunos').select('*').order('vencimento');
+    const { data, error } = await supabase.from('alunos').select('*').order('vencimento', { nullsFirst: false });
     if (error) setErro(error.code === '42P01' ? 'Falta criar a tabela de alunos: rode o supabase/alunos.sql no Supabase.' : 'Não foi possível carregar os alunos.');
     setAlunos(data || []);
   }
@@ -52,8 +54,8 @@ export default function Alunos() {
         {!editando && <button type="button" className="btn btn-acc btn-sm" onClick={() => setEditando({})}>Novo aluno</button>}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-        {[['Vencidos', conta('vencido')], ['Vencem em 7 dias', conta('vencendo')], ['Ativos', lista.filter((a) => a.ativo).length]].map(([r, v]) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+        {[['Vencidos', conta('vencido')], ['Vencem em 7 dias', conta('vencendo')], ['Sem pacote', conta('sem-pacote')], ['Ativos com pacote', lista.filter((a) => a.ativo && a.vencimento).length]].map(([r, v]) => (
           <div key={r} className="card stack" style={{ padding: 12, gap: 2 }}>
             <span className="tiny muted">{r}</span>
             <strong style={{ fontSize: 22 }}>{alunos ? v : '…'}</strong>
@@ -96,6 +98,7 @@ export default function Alunos() {
               <span className="status" style={{ background: a.sit.bg, color: a.sit.ink }}>{a.sit.label}</span>
             </div>
             <span className="small" style={{ color: 'var(--body)' }}>{a.sit.texto}</span>
+            {a.objetivo && <span className="tiny" style={{ color: 'var(--cover-ink)' }}>Objetivo: {a.objetivo}</span>}
             <span className="tiny muted">
               {a.celular ? mascaraTelefone(a.celular.replace(/^55/, '')) : 'Sem celular'}{a.cpf ? ` · CPF ${mascaraCpf(a.cpf)}` : ''}
             </span>
@@ -103,11 +106,18 @@ export default function Alunos() {
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
               {a.celular && (
                 <a className="btn btn-acc btn-sm" target="_blank" rel="noopener"
-                  href={linkWhats(a.celular, `Olá, ${a.nome.split(' ')[0]}! Passando para lembrar que o seu pacote de treinos ${diasAte(a.vencimento) < 0 ? 'venceu' : 'vence'} em ${dataBr(a.vencimento)}. Qualquer dúvida, me chama!`)}>
-                  Lembrar no WhatsApp
+                  href={linkWhats(a.celular, a.vencimento
+                    ? `Olá, ${a.nome.split(' ')[0]}! Passando para lembrar que o seu pacote de treinos ${diasAte(a.vencimento) < 0 ? 'venceu' : 'vence'} em ${dataBr(a.vencimento)}. Qualquer dúvida, me chama!`
+                    : `Olá, ${a.nome.split(' ')[0]}! Vi que você marcou um horário comigo. Quer conversar sobre os pacotes de treino?`)}>
+                  {a.vencimento ? 'Lembrar no WhatsApp' : 'Chamar no WhatsApp'}
                 </a>
               )}
-              {a.ativo && (
+              {!a.vencimento && (
+                <button type="button" className="btn btn-line btn-sm" onClick={() => { setEditando({ ...a, vencimento: somarMeses(isoDia(new Date())) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                  Fechou pacote
+                </button>
+              )}
+              {a.ativo && a.vencimento && (
                 <button type="button" className="btn btn-line btn-sm"
                   onClick={() => rodar(supabase.from('alunos').update({ vencimento: somarMeses(a.vencimento) }).eq('id', a.id), 'Não foi possível renovar.')}>
                   Pago · +1 mês
@@ -133,14 +143,15 @@ function FormAluno({ inicial, onSalvar, onCancelar }) {
     nome: inicial.nome || '',
     cpf: inicial.cpf ? mascaraCpf(inicial.cpf) : '',
     celular: inicial.celular ? mascaraTelefone(inicial.celular.replace(/^55/, '')) : '',
-    vencimento: inicial.vencimento || somarMeses(isoDia(new Date())),
+    vencimento: inicial.id ? (inicial.vencimento || '') : somarMeses(isoDia(new Date())),
+    objetivo: inicial.objetivo || '',
     observacao: inicial.observacao || '',
     ativo: inicial.ativo ?? true
   });
   const [salvando, setSalvando] = useState(false);
   const cpfOk = !f.cpf || cpfValido(f.cpf);
   const celOk = !f.celular || soDigitos(f.celular).length >= 10;
-  const valido = f.nome.trim().length >= 2 && f.vencimento && cpfOk && celOk;
+  const valido = f.nome.trim().length >= 2 && cpfOk && celOk;
 
   return (
     <form className="card stack" style={{ gap: 12 }} onSubmit={async (e) => {
@@ -149,7 +160,7 @@ function FormAluno({ inicial, onSalvar, onCancelar }) {
       await onSalvar({
         nome: f.nome.trim(), cpf: soDigitos(f.cpf) || null,
         celular: f.celular ? telefoneBanco(f.celular) : null,
-        vencimento: f.vencimento, observacao: f.observacao.trim() || null, ativo: f.ativo
+        vencimento: f.vencimento || null, objetivo: f.objetivo || null, observacao: f.observacao.trim() || null, ativo: f.ativo
       });
       setSalvando(false);
     }}>
@@ -162,8 +173,14 @@ function FormAluno({ inicial, onSalvar, onCancelar }) {
       <label className="field">Celular (WhatsApp)
         <input className="input" type="tel" inputMode="tel" placeholder="(79) 99999-9999" value={f.celular} onChange={(e) => setF({ ...f, celular: mascaraTelefone(e.target.value) })} />
       </label>
-      <label className="field">Vencimento do pacote
-        <input className="input" type="date" required value={f.vencimento} onChange={(e) => setF({ ...f, vencimento: e.target.value })} />
+      <label className="field">Objetivo
+        <select className="input" value={f.objetivo} onChange={(e) => setF({ ...f, objetivo: e.target.value })}>
+          <option value="">Não informado</option>
+          {[...new Set([...OBJETIVOS, f.objetivo].filter(Boolean))].map((o) => <option key={o}>{o}</option>)}
+        </select>
+      </label>
+      <label className="field">Vencimento do pacote <span className="hint">(vazio = ainda não fechou pacote)</span>
+        <input className="input" type="date" value={f.vencimento} onChange={(e) => setF({ ...f, vencimento: e.target.value })} />
       </label>
       <label className="field">Observação <span className="hint">(opcional: pacote, valor, horário…)</span>
         <textarea className="input" maxLength={500} value={f.observacao} onChange={(e) => setF({ ...f, observacao: e.target.value })} />
